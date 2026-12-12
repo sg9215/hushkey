@@ -47,6 +47,8 @@ jobs:
           echo "clean"
       - name: Leaky fixture exits 2 with all five codes
         run: |
+          export HK_DEMO_GITHUB_TOKEN="hk_demo_TESTTEST_token_4f7a9c2e8b1d6a3f"
+          export HK_DEMO_OPENAI_KEY="hk_demo_TESTTEST_key2_7712bb4e9d0c53aa"
           set +e
           python3 hushkey.py audit --drawer examples/drawer.demo.json \
             examples/fixtures/transcript-leaky.txt > /tmp/leaky.md
@@ -63,6 +65,8 @@ jobs:
           echo "leaky fixture: exit 2, all five codes present"
       - name: Clean fixture exits 0
         run: |
+          export HK_DEMO_GITHUB_TOKEN="hk_demo_TESTTEST_token_4f7a9c2e8b1d6a3f"
+          export HK_DEMO_OPENAI_KEY="hk_demo_TESTTEST_key2_7712bb4e9d0c53aa"
           set +e
           python3 hushkey.py audit --drawer examples/drawer.demo.json \
             examples/fixtures/transcript-clean.txt > /dev/null
