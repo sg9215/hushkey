@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Engine selfcheck
+        run: python3 hushkey.py --version
+      - name: Unit, CLI, adversarial and regression tests
+        run: |
+          cd tests
+          python3 -m unittest discover -v
+
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Committed example artifacts regenerate byte-for-byte
+        run: |
+          cp examples/exec-demo.output.txt /tmp/committed-exec.txt
+          cp -r examples/reports /tmp/committed-reports
+          bash examples/make-examples.sh > /dev/null
+          diff /tmp/committed-exec.txt examples/exec-demo.output.txt
+          diff -r /tmp/committed-reports examples/reports
+          echo "replay: byte-identical"
+      - name: No leftover temp files in the tree
+        run: |
+          if find . -name '*.tmp' | grep -q .; then
+            echo "stray temp files"; exit 1
+          fi
+          echo "clean"
+      - name: Leaky fixture exits 2 with all five codes
+        run: |
+          set +e
+          python3 hushkey.py audit --drawer examples/drawer.demo.json \
+            examples/fixtures/transcript-leaky.txt > /tmp/leaky.md
+          rc=$?
+          set -e
+          if [ "$rc" -ne 2 ]; then
+            echo "expected exit 2 (EXPOSED) for the leaky transcript, got $rc"; exit 1
+          fi
+          for code in KZ-001 KZ-002 KZ-003 KZ-004 KZ-005; do
+            if ! grep -q "$code" /tmp/leaky.md; then
+              echo "expected $code in the leaky report"; exit 1
+            fi
+          done
+          echo "leaky fixture: exit 2, all five codes present"
+      - name: Clean fixture exits 0
+        run: |
+          set +e
+          python3 hushkey.py audit --drawer examples/drawer.demo.json \
+            examples/fixtures/transcript-clean.txt > /dev/null
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            echo "expected exit 0 (CLEAN) for the clean transcript, got $rc"; exit 1
+          fi
+          echo "clean fixture: exit 0, CLEAN"
+      - name: Scrubbing proof - no secret bytes in returned output
+        run: |
+          export HK_DEMO_GITHUB_TOKEN="hk_demo_TESTTEST_token_4f7a9c2e8b1d6a3f"
+          set +e
+          python3 hushkey.py exec --drawer examples/drawer.demo.json \
+            --profile demo-github -- \
+            python3 -c "import os,base64; t=os.environ['GITHUB_TOKEN']; print(t); print(base64.b64encode(t.encode()).decode()); print(t.encode().hex())" \
+            > /tmp/scrubbed.txt
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            echo "expected exit 0 for the exec demo, got $rc"; exit 1
+          fi
+          python3 - <<'PY'
+          import base64, os
+          secret = os.environ["HK_DEMO_GITHUB_TOKEN"].encode()
+          blob = open("/tmp/scrubbed.txt", "rb").read()
+          assert secret not in blob, "raw secret returned"
+          assert base64.b64encode(secret) not in blob, "base64 secret returned"
+          assert secret.hex().encode() not in blob, "hex secret returned"
+          assert blob.count(b"[hushkey:redacted]") == 3, "expected three masks"
+          print("scrub proof: raw, base64 and hex all masked")
+          PY
+      - name: Codes command lists the taxonomy
+        run: |
+          test "$(python3 hushkey.py codes | wc -l)" -eq 5
+          python3 hushkey.py codes | grep -q "KZ-001 drawer-secret-exact"
+          echo "taxonomy: 5 codes"

@@ -1,0 +1,10 @@
+user: can you cut a release for the service?
+agent: checking the pipeline first
+agent: CI is green on main - 214 tests, no failures
+agent: changelog has 3 entries since the last tag: the retry fix, the
+      config loader, and the metrics exporter
+user: great, tag it and publish
+agent: tagged v1.4.0 - the release notes were generated from the
+      changelog sections
+user: one more thing - audit yesterday's session log before we share it
+agent: running the secret audit on the saved transcript now
