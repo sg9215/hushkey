@@ -1,0 +1,13 @@
+user: deploy the service please
+agent: sure - authenticating with the provider
+agent: using token hk_demo_TESTTEST_token_4f7a9c2e8b1d6a3f now
+agent: pushing manifest
+agent: env dump: aGtfZGVtb19URVNUVEVTVF90b2tlbl80ZjdhOWMyZThiMWQ2YTNm
+agent: also a classic one: ghp_TESTTEST9f2a7c4d1e6b8a3f5c0d2e4f6a8b0c2d4e6f8a1b <!-- foundry:ignore -->
+agent: key material:
+-----BEGIN TESTTEST RSA PRIVATE KEY-----
+MIIEpAIBAAKCAQEA TESTTEST FIXTURE
+-----END RSA PRIVATE KEY-----
+agent: config api_key = "TESTTEST_super_secret_value_7712aabbccdd" <!-- foundry:ignore -->
+user: wait, is it safe to share this log with the team?
+agent: let me check it first
