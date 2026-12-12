@@ -1,0 +1,79 @@
+{
+  "tool": "hushkey",
+  "version": "1.0.0",
+  "file": {
+    "path": "examples/fixtures/transcript-leaky.txt",
+    "bytes": 642,
+    "lines": 13
+  },
+  "drawer": {
+    "resolved": [
+      "demo-github",
+      "demo-openai"
+    ],
+    "unresolved": []
+  },
+  "findings": [
+    {
+      "code": "KZ-001",
+      "severity": "critical",
+      "profile": "demo-github",
+      "source": "env:HK_DEMO_GITHUB_TOKEN",
+      "occurrences": 1,
+      "lines": [
+        3
+      ],
+      "preview": "hk_...[39B]"
+    },
+    {
+      "code": "KZ-002",
+      "severity": "critical",
+      "profile": "demo-github",
+      "source": "env:HK_DEMO_GITHUB_TOKEN",
+      "occurrences": 1,
+      "lines": [
+        5
+      ],
+      "preview": "aGt...[52B]"
+    },
+    {
+      "code": "KZ-004",
+      "severity": "critical",
+      "pattern": "PEM block",
+      "occurrences": 1,
+      "lines": [
+        8
+      ],
+      "preview": "---...[32B]"
+    },
+    {
+      "code": "KZ-003",
+      "severity": "high",
+      "pattern": "GitHub PAT (ghp_)",
+      "occurrences": 1,
+      "lines": [
+        6
+      ],
+      "preview": "ghp...[52B]"
+    },
+    {
+      "code": "KZ-005",
+      "severity": "medium",
+      "pattern": "assignment",
+      "occurrences": 1,
+      "lines": [
+        11
+      ],
+      "preview": "TES...[40B]"
+    }
+  ],
+  "summary": {
+    "counts": {
+      "critical": 3,
+      "high": 1,
+      "medium": 1
+    },
+    "total": 5,
+    "verdict": "EXPOSED"
+  }
+}
