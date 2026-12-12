@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "profiles": {
+    "demo-github": {
+      "source": "env:HK_DEMO_GITHUB_TOKEN",
+      "inject_as": "GITHUB_TOKEN"
+    },
+    "demo-openai": {
+      "source": "env:HK_DEMO_OPENAI_KEY",
+      "inject_as": "OPENAI_API_KEY"
+    }
+  }
+}
